@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: makoon-prestige
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./
+    headers:
+      - path: /catalogue.json
+        name: Cache-Control
+        value: no-cache
+      - path: /images/*
+        name: Cache-Control
+        value: max-age=86400
