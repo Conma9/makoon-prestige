@@ -1,42 +1,47 @@
-# Site Makoon Prestige
+# Makoon Prestige — gestion de boutique et site clients
 
-Site vitrine de la boutique Makoon Prestige (Dokui Olympe, Abidjan).
-Les clientes parcourent le catalogue et envoient leur commande sur WhatsApp (+225 07 69 72 96 27).
+Un seul service Render qui contient :
 
-## Fichiers
+- **le site des clientes** à l'adresse principale (`https://votre-adresse.onrender.com/`) : catalogue en direct, panier, commande envoyée sur WhatsApp (+225 07 69 72 96 27) et enregistrée dans l'application ;
+- **l'application de gestion** à `/gestion` : ventes, caisse, stock avec photos, commandes, analyse du chiffre d'affaires, comptabilité, équipe avec identifiants et niveaux d'accès.
 
-- `index.html` : le site
-- `catalogue.json` : la liste des articles (vide au départ)
-- `images/` : les photos des articles
-- `render.yaml` : la configuration pour Render
+Les données (articles, ventes, photos, comptes) sont dans une base PostgreSQL Render.
 
-## Mettre en ligne sur Render
+## Mise en ligne (une seule fois)
 
-1. Créez un compte gratuit sur https://github.com, puis un nouveau dépôt (repository) nommé `makoon-prestige`.
-2. Dans le dépôt, cliquez sur « Add file » > « Upload files » et déposez tout le contenu de ce dossier
-   (index.html, catalogue.json, render.yaml, README.md et le dossier images). Validez avec « Commit changes ».
-3. Créez un compte sur https://render.com (connexion avec GitHub).
-4. Cliquez sur « New » > « Static Site », choisissez le dépôt `makoon-prestige`.
-5. Laissez « Build Command » vide et mettez `./` dans « Publish Directory ». Cliquez sur « Create Static Site ».
-6. Après une minute, le site est en ligne à une adresse du type `https://makoon-prestige.onrender.com`.
+1. **GitHub** : créez un compte sur https://github.com puis un dépôt **privé** nommé `makoon-prestige`.
+   Cliquez sur « uploading an existing file » et déposez tout le contenu de ce dossier
+   (`server.js`, `package.json`, `render.yaml`, `README.md`, `.gitignore` et le dossier `public`). Cliquez sur « Commit changes ».
+2. **Render** : créez un compte sur https://render.com en vous connectant avec GitHub, et ajoutez un moyen de paiement.
+3. Cliquez sur **New → Blueprint**, choisissez le dépôt `makoon-prestige`, puis **Apply**.
+   Render crée tout seul la base de données et le service web (3 à 5 minutes).
+4. Ouvrez `https://<votre-adresse>.onrender.com/gestion` : la première fois, l'application vous demande de **créer le compte du propriétaire** (votre nom, identifiant, mot de passe). Faites-le tout de suite.
+5. Dans l'onglet **Équipe**, ajoutez votre épouse et les vendeuses avec leur niveau d'accès. L'application affiche l'identifiant et le mot de passe à leur donner.
 
-Le plan gratuit de Render suffit pour un site statique.
+## Coûts
 
-## Mettre à jour le catalogue
-
-Remplacez `catalogue.json` (et ajoutez les photos dans `images/`) sur GitHub : Render remet le site à jour tout seul en une minute.
-
-Format d'un article :
-
-```json
-{"id":"a1","nom":"Escarpin verni","couleur":"Noir","categorie":"Chaussures","public":"Femme",
- "taille":"38","prix":25000,"dispo":true,"photo":"images/escarpin-noir.jpg"}
-```
-
-Catégories : Sacs, Vêtements, Chaussures, Bijoux, Sous-vêtements, Accessoires.
-Public : Femme, Homme, Garçon, Fille. Une ligne par taille ; les tailles d'un même modèle sont regroupées sur le site.
+Le fichier `render.yaml` choisit les plus petites offres **payantes** (service toujours allumé, base de données conservée).
+Pour un simple essai, vous pouvez remplacer les deux `plan:` par `free`, mais attention :
+le service gratuit s'endort après 15 minutes sans visite (environ une minute pour se réveiller)
+et **la base gratuite est supprimée au bout de 30 jours** (+14 jours de grâce). Ne l'utilisez pas pour la vraie caisse.
 
 ## Nom de domaine (facultatif)
 
-Dans Render : Settings > Custom Domains, ajoutez par exemple `www.makoonprestige.com`
-et suivez les instructions DNS de votre fournisseur de domaine.
+Dans Render : votre service → Settings → Custom Domains, par exemple `www.makoonprestige.com`.
+
+## Mises à jour
+
+Remplacez les fichiers sur GitHub : Render redéploie automatiquement. Les données restent dans la base.
+
+## Sécurité
+
+- Mots de passe chiffrés (scrypt), sessions de 30 jours, déconnexion forcée quand un compte est bloqué ou son mot de passe changé.
+- Les droits sont vérifiés par le serveur : une vendeuse ne voit ni les prix d'achat, ni la comptabilité, ni l'équipe.
+- Une vente est refusée si le stock est insuffisant, même si deux personnes encaissent en même temps.
+
+## Lancer en local (développeurs)
+
+```
+npm install
+DATABASE_URL=postgres://user@localhost:5432/makoon SESSION_SECRET=un-secret npm start
+```
